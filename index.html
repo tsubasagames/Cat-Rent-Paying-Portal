@@ -3,16 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CAT ENTERPRISES™ | Payment Portal</title>
+<title>CAT ENTERPRISES™ | Portal</title>
 <style>
   *{box-sizing:border-box}
   body{background:#000;color:#fff;font-family:Arial,sans-serif;margin:0}
-  header{text-align:center;padding:25px 15px;border-bottom:1px solid #222}
-  header h1{font-size:32px;margin:0;letter-spacing:1px}
+  header{text-align:center;padding:22px 15px;border-bottom:1px solid #222}
+  header h1{font-size:30px;margin:0}
   header p{color:#888;font-size:13px}
+  .center{max-width:420px;margin:60px auto;padding:20px;text-align:center}
+  .login-card{background:#111;border:1px solid #333;padding:28px;border-radius:20px}
+  .login-card h2{margin:0}
+  .login-card p{color:#aaa;font-size:13px}
   .tabs{display:flex;max-width:950px;margin:20px auto 0;gap:10px;padding:0 20px}
   .tab{flex:1;background:#111;border:1px solid #333;padding:14px;text-align:center;border-radius:12px 12px 0 0;cursor:pointer;color:#aaa;font-weight:bold}
-  .tab.active{background:#fff;color:#000;border-color:#fff}
+  .tab.active{background:#fff;color:#000}
   .container{max-width:950px;margin:0 auto;padding:0 20px 30px}
   .card{background:#111;border:1px solid #333;padding:22px;border-radius:0 0 20px 20px}
   .hidden{display:none}
@@ -22,6 +26,7 @@
   input,select,button{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #333;background:#222;color:white;font-size:16px}
   button{background:#fff;color:#000;font-weight:bold;cursor:pointer;border:none}
   button.danger{background:#ff2d55;color:#fff}
+  button.secondary{background:#222;color:#fff;border:1px solid #444}
   .plans{display:flex;gap:12px;flex-wrap:wrap}
   .plan{flex:1;min-width:170px;background:#000;border:2px solid #333;border-radius:15px;padding:16px;text-align:center;cursor:pointer}
   .plan.selected{border-color:#ffd700;background:#1a1a00}
@@ -29,22 +34,45 @@
   .cat-grid{display:flex;flex-wrap:wrap;gap:8px;max-height:380px;overflow-y:auto;background:#000;padding:12px;border-radius:12px;border:1px solid #333}
   .cat-card{background:#111;border:1px solid #333;border-radius:12px;padding:12px;width:calc(33% - 8px);min-width:150px;cursor:pointer}
   .cat-card.selected{border-color:#ffd700;background:#1a1a00}
-  .cat-card b{display:block}
-  .cat-card small{color:#aaa}
-  .emp-table{width:100%;border-collapse:collapse;background:#000;border-radius:12px;overflow:hidden}
+  .emp-table{width:100%;border-collapse:collapse}
   .emp-table th,.emp-table td{padding:12px;text-align:left;border-bottom:1px solid #222;font-size:14px}
   .emp-table th{background:#1a1a1a;color:#ffd700}
   .badge{background:#222;padding:3px 8px;border-radius:20px;font-size:11px}
   .badge.gold{background:#ffd700;color:#000;font-weight:bold}
   #receipt{background:#000;border:1px dashed #444;padding:15px;border-radius:12px;font-family:monospace;font-size:13px;white-space:pre-wrap;margin-top:12px}
   #bigCat{font-size:70px;text-align:center}
+  .pay-methods{display:flex;gap:10px;flex-wrap:wrap}
+  .pay-methods label{flex:1;min-width:130px;background:#000;border:2px solid #333;border-radius:12px;padding:12px;text-align:center;cursor:pointer;font-size:14px}
+  .pay-methods input{display:none}
+  .pay-methods input:checked + span{color:#ffd700;font-weight:bold}
+  .pay-methods label:has(input:checked){border-color:#ffd700;background:#1a1a00}
 </style>
 </head>
 <body>
 
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="center">
+  <div style="font-size:80px">🐱</div>
+  <h1>CAT ENTERPRISES™</h1>
+  <p>Payment Portal • Secure Login</p>
+  <div class="login-card">
+    <h2>Welcome Back</h2>
+    <p>Demo login - use any name, no real info needed.</p>
+    <label style="text-align:left;display:block">Username</label>
+    <input id="loginUser" placeholder="e.g. bro">
+    <label style="text-align:left;display:block">Password</label>
+    <input id="loginPass" type="password" placeholder="e.g. meow123">
+    <button onclick="login()">🔒 LOG IN TO PORTAL</button>
+    <button class="secondary" onclick="guestLogin()">Continue as Guest 👤</button>
+    <p style="font-size:11px;color:#666">This is a demo site. Do NOT enter real passwords or card info. No payment is real.</p>
+  </div>
+</div>
+
+<!-- MAIN PORTAL -->
+<div id="portal" class="hidden">
 <header>
   <h1>🐱 CAT ENTERPRISES™</h1>
-  <p>PAYMENT PORTAL • SECURE • MEOW VERIFIED</p>
+  <p>PAYMENT PORTAL • Logged in as <b id="displayUser" style="color:#ffd700">Guest</b> • <span onclick="logout()" style="cursor:pointer;text-decoration:underline;color:#aaa">Log out</span></p>
 </header>
 
 <div class="tabs">
@@ -54,8 +82,7 @@
 </div>
 
 <div class="container">
-
-  <!-- TAB 1 : PAY RENT -->
+  <!-- TAB 1 -->
   <div class="card" id="tab1">
     <div class="stats">
       <div class="stat">💰 Total Paid<b id="rev">$0</b><small>All Time</small></div>
@@ -63,49 +90,40 @@
       <div class="stat">📄 Invoices<b id="inv">0</b><small>Generated</small></div>
       <div class="stat">⚠️ Status<b id="status" style="color:#00ff88">GOOD</b><small>Tenant Standing</small></div>
     </div>
-
     <div id="bigCat">😼</div>
     <h2 style="text-align:center;margin:5px 0">Rent Payment</h2>
-    <p style="text-align:center;color:#aaa;margin-top:0">Select your cat, choose a plan, complete payment.</p>
+    <p style="text-align:center;color:#aaa;margin-top:0">Select your cat, choose a plan, complete payment. No real money.</p>
 
-    <label>Tenant Full Name:</label>
+    <label>Tenant Name:</label>
     <input id="tenant" placeholder="e.g. Bro" value="Bro">
-
     <label>Select Cat / Property:</label>
     <select id="selectedCat"></select>
 
     <label>Rent Plan:</label>
     <div class="plans">
-      <div class="plan selected" onclick="selectPlan(this,'BASIC',2,50)"><h3>BASIC</h3><div class="price">$50</div><p>2x Cat Food<br>1 Month<br>Standard Stay</p></div>
-      <div class="plan" onclick="selectPlan(this,'PRO',5,120)"><h3>PRO</h3><div class="price">$120</div><p>5x Cat Food<br>3 Months<br>Priority Purrs</p></div>
-      <div class="plan" onclick="selectPlan(this,'ENTERPRISE',20,500)"><h3>ENTERPRISE</h3><div class="price">$500</div><p>20x Cat Food<br>12 Months<br>Premium Access</p></div>
+      <div class="plan selected" onclick="selectPlan(this,'BASIC',2,50)"><h3>BASIC</h3><div class="price">$50</div><p>2x Cat Food<br>1 Month</p></div>
+      <div class="plan" onclick="selectPlan(this,'PRO',5,120)"><h3>PRO</h3><div class="price">$120</div><p>5x Cat Food<br>3 Months</p></div>
+      <div class="plan" onclick="selectPlan(this,'ENTERPRISE',20,500)"><h3>ENTERPRISE</h3><div class="price">$500</div><p>20x Cat Food<br>12 Months</p></div>
     </div>
 
-    <label>Payment Method:</label>
-    <select id="method">
-      <option>💳 Card - Visa / Mastercard</option>
-      <option>🥫 Cat Food Transfer</option>
-      <option>🍞 Bread Crypto</option>
-      <option>🏦 Bank Transfer</option>
-    </select>
-
-    <label>Card Number (Demo):</label>
-    <input placeholder="4242 4242 4242 4242" maxlength="19">
-    <div style="display:flex;gap:10px">
-      <input placeholder="MM / YY">
-      <input placeholder="CVC">
+    <label>Payment Method (Demo Only - No Real Payment):</label>
+    <div class="pay-methods">
+      <label><input type="radio" name="method" value="🥫 Cat Food Transfer" checked><span>🥫<br>Cat Food</span></label>
+      <label><input type="radio" name="method" value="🍞 Bread Crypto"><span>🍞<br>Bread Crypto</span></label>
+      <label><input type="radio" name="method" value="🪙 MillyCoin"><span>🪙<br>MillyCoin</span></label>
+      <label><input type="radio" name="method" value="😭 Begging"><span>😭<br>Begging</span></label>
     </div>
 
-    <button onclick="pay()">🔒 PAY $ <span id="payBtnPrice">50</span> NOW</button>
+    <button onclick="pay()">🔒 PAY $ <span id="payBtnPrice">50</span> - DEMO</button>
     <button class="danger" onclick="dontPay()">❌ DECLINE PAYMENT</button>
-
     <div id="receipt" class="hidden">No invoice yet.</div>
+    <p style="text-align:center;color:#666;font-size:11px">⚠️ DEMO PORTAL: No real money, no real cards, no real info collected.</p>
   </div>
 
-  <!-- TAB 2 : COMPANY DIRECTORY -->
+  <!-- TAB 2 -->
   <div class="card hidden" id="tab2">
     <h2>🏢 Company Directory - All Cats</h2>
-    <p style="color:#aaa">Search, select, or add a cat. Click a cat to set it as your property for payment.</p>
+    <p style="color:#aaa">Search, select, or add a cat. Click a cat to set it as your property.</p>
     <input id="searchCat" placeholder="Search cats... e.g. Milly, Luna, Oliver" oninput="renderCats()">
     <div style="display:flex;gap:10px">
       <input id="newCat" placeholder="Add new cat name...">
@@ -115,7 +133,7 @@
     <div class="cat-grid" id="catGrid"></div>
   </div>
 
-  <!-- TAB 3 : EMPLOYEES -->
+  <!-- TAB 3 -->
   <div class="card hidden" id="tab3">
     <h2>👥 Employees</h2>
     <p style="color:#aaa">All active employees at CAT ENTERPRISES™</p>
@@ -127,103 +145,45 @@
       </table>
     </div>
   </div>
-
-  <p style="text-align:center;color:#555;font-size:12px;margin-top:15px">© 2026 CAT ENTERPRISES™ • Payment Portal v2.0 • All rights reserved.</p>
+  <p style="text-align:center;color:#555;font-size:12px;margin-top:15px">© 2026 CAT ENTERPRISES™ • Demo Portal v3.0</p>
+</div>
 </div>
 
 <script>
+function login(){
+  let u=document.getElementById('loginUser').value.trim()||'Guest';
+  document.getElementById('displayUser').textContent=u;
+  document.getElementById('tenant').value=u;
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('portal').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function guestLogin(){ login(); }
+function logout(){
+  document.getElementById('portal').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
 const baseCats = ["Milly","Luna","Oliver","Bella","Leo","Milo","Simba","Lily","Charlie","Lucy","Max","Nala","Jack","Chloe","Tiger","Sophie","Oreo","Mia","Shadow","Daisy","Pumpkin","Cleo","Felix","Zoe","Rocky","Ruby","Smokey","Pepper","Ginger","Coco","Midnight","Willow","Jasper","Rosie","Bear","Penny","Ash","Mochi","Kiki","Sushi","Biscuit","Maple","Hazel","Peanut","Tuna","Whiskers","Beans","Muffin","Cookie","Tofu","Noodle","Pickles","Waffles","Bagel","Cheddar","Nacho","Boba","Matcha","Latte","Mocha","Pixel","Ziggy","Loki","Thor","Nova","Echo","Ivy","Olive","Pearl","Stella","Lola","Sadie","Molly","Bailey","Clover","Skye","Iris","Freya","Athena","Zeus","Apollo","Mango","Peaches","Kiwi","Blue","Storm","Rain","Snow","Sunny","Cloud","Bubbles","Sparkles","Twinkle","Comet","Cosmo","Orbit","Rocket","Turbo","Ninja","King","Queen","Princess","Prince","Duke","Captain","Buster","Bandit","Scout","Dash","Flash","Bolt","Ace","Lucky","Happy","Angel","Boo","Boots","Socks","Paws","Fluffy","Fuzzy","Cuddles","Snickers","Twix","KitKat","Jelly","Jam","Honey","Sugar","Cinnamon","Nutmeg","Basil","Mint","Lemon","Cherry","Berry","Apple","Banana","Grape","Melon","Pudding","Pancake","Donut","Cupcake","Brownie","Caramel","Fudge","Velvet","Silk","Diamond","Goldie","Silver","Jade","Sapphire","Emerald","Amber","Crystal","Opal","Moon","Star","Galaxy","Nebula","Aurora","Eclipse","River","Ocean","Meadow","Forest","Autumn","Winter","Summer","Spring","Dawn","Dusk","Ember","Flame","Blaze","Smoke","Fog","Mist","Thunder","Lightning","Breeze","Cosmic","Lunar","Solar"];
 let allCats=[...new Set(baseCats)];
 let suffixes=[" Jr"," II"," The Great"," X"," Pro"," Max"," Baby"," Lil"," Big"," Super"," Turbo"];
 let i=0;
-while(allCats.length<1000){
-  let base=baseCats[i%baseCats.length];
-  let name=base+suffixes[Math.floor(i/baseCats.length)%suffixes.length]+" "+(Math.floor(i/200)+1);
-  if(!allCats.includes(name)) allCats.push(name);
-  i++; if(i>5000) break;
-}
-let roles=["Property Manager","Rent Collector","Security","Nap Supervisor","Food Inspector","Head of Purrs","VP of Meows","Receptionist","HR (Human Resources)","Accounting","Marketing","CEO Assistant"];
+while(allCats.length<1000){ let base=baseCats[i%baseCats.length]; let name=base+suffixes[Math.floor(i/baseCats.length)%suffixes.length]+" "+(Math.floor(i/200)+1); if(!allCats.includes(name)) allCats.push(name); i++; if(i>5000) break; }
+let roles=["Property Manager","Rent Collector","Security","Nap Supervisor","Food Inspector","Head of Purrs","VP of Meows","Receptionist","HR","Accounting","Marketing","Assistant"];
 let depts=["Rent Division","Food Dept","Sleep Dept","Security","Executive","Operations"];
 let selectedCat="Milly";
 let revenue=0, cans=0, invoices=0;
 let plan='BASIC', planCans=2, planPrice=50;
-
-function showTab(n){
-  [1,2,3].forEach(x=>{
-    document.getElementById('tab'+x).classList.toggle('hidden', x!==n);
-    document.getElementById('tab'+x+'Btn').classList.toggle('active', x===n);
-  });
-}
-function selectPlan(el,name,cansVal,price){
-  document.querySelectorAll('.plan').forEach(p=>p.classList.remove('selected'));
-  el.classList.add('selected');
-  plan=name; planCans=cansVal; planPrice=price;
-  document.getElementById('payBtnPrice').textContent=price;
-}
-function renderSelect(){
-  let sel=document.getElementById('selectedCat');
-  sel.innerHTML="";
-  allCats.slice(0,1000).forEach(c=>{
-    let o=document.createElement('option'); o.textContent=c; o.selected=(c===selectedCat); sel.appendChild(o);
-  });
-  sel.onchange=()=>{ selectedCat=sel.value; renderCats(); };
-}
-function renderCats(){
-  let filter=document.getElementById('searchCat').value.toLowerCase();
-  let grid=document.getElementById('catGrid');
-  grid.innerHTML="";
-  let shown=allCats.filter(c=>c.toLowerCase().includes(filter)).slice(0,300);
-  document.getElementById('countText').textContent=`Showing ${shown.length} of ${allCats.length} cats`;
-  shown.forEach(cat=>{
-    let d=document.createElement('div');
-    d.className='cat-card'+(cat===selectedCat?' selected':'');
-    d.innerHTML=`<b>🐱 ${cat}</b><small>Property • CAT ENTERPRISES™</small><br><span class="badge">ID: CAT-${(allCats.indexOf(cat)+1001)}</span>`;
-    d.onclick=()=>{ selectedCat=cat; renderSelect(); renderCats(); renderEmployees(""); showTab(1); };
-    grid.appendChild(d);
-  });
-}
-function addCat(){
-  let v=document.getElementById('newCat').value.trim();
-  if(!v) return;
-  if(!allCats.includes(v)) allCats.unshift(v);
-  selectedCat=v;
-  document.getElementById('newCat').value="";
-  renderSelect(); renderCats(); renderEmployees("");
-  alert(`Cat "${v}" added to Company Directory!`);
-}
-function renderEmployees(filter=""){
-  let body=document.getElementById('empBody');
-  body.innerHTML="";
-  let shown=allCats.filter(c=>c.toLowerCase().includes(filter.toLowerCase())).slice(0,100);
-  shown.forEach((cat,idx)=>{
-    let role=roles[idx%roles.length];
-    let dept=depts[idx%depts.length];
-    let tr=document.createElement('tr');
-    tr.innerHTML=`<td>🐱 <b>${cat}</b><br><small style="color:#888">ID: CAT-${1001+allCats.indexOf(cat)}</small></td><td>${role}</td><td>${dept}</td><td><span class="badge gold">ACTIVE</span></td>`;
-    body.appendChild(tr);
-  });
-}
-function pay(){
-  let tenant=document.getElementById('tenant').value||'Bro';
-  let method=document.getElementById('method').value;
-  revenue+=planPrice; cans+=planCans; invoices++;
-  document.getElementById('rev').textContent='$'+revenue;
-  document.getElementById('cans').textContent=cans+' cans';
-  document.getElementById('inv').textContent=invoices;
-  document.getElementById('status').textContent='GOOD'; document.getElementById('status').style.color='#00ff88';
-  document.getElementById('bigCat').textContent='😻';
-  let receipt=document.getElementById('receipt');
-  receipt.classList.remove('hidden');
-  receipt.textContent=`CAT ENTERPRISES™ - RECEIPT\n--------------------------\nInvoice #: INV-${1000+invoices}\nTenant: ${tenant}\nProperty / Cat: ${selectedCat}\nPlan: ${plan}\nMethod: ${method}\nAmount Paid: $${planPrice}\nCat Food: +${planCans} cans\nStatus: PAID ✅\nThank you for your payment.`;
-}
-function dontPay(){
-  document.getElementById('status').textContent='AT RISK'; document.getElementById('status').style.color='#ff2d55';
-  document.getElementById('bigCat').textContent='😾';
-  let receipt=document.getElementById('receipt');
-  receipt.classList.remove('hidden');
-  receipt.textContent=`CAT ENTERPRISES™ - NOTICE\n--------------------------\nTenant: ${document.getElementById('tenant').value||'Bro'}\nProperty / Cat: ${selectedCat}\nStatus: PAYMENT DECLINED ❌\nAction: Eviction process started.\nPlease pay immediately to restore GOOD standing.`;
-}
+function showTab(n){ [1,2,3].forEach(x=>{ document.getElementById('tab'+x).classList.toggle('hidden',x!==n); document.getElementById('tab'+x+'Btn').classList.toggle('active',x===n); }); }
+function selectPlan(el,name,cansVal,price){ document.querySelectorAll('.plan').forEach(p=>p.classList.remove('selected')); el.classList.add('selected'); plan=name; planCans=cansVal; planPrice=price; document.getElementById('payBtnPrice').textContent=price; }
+function renderSelect(){ let sel=document.getElementById('selectedCat'); sel.innerHTML=""; allCats.slice(0,1000).forEach(c=>{ let o=document.createElement('option'); o.textContent=c; o.selected=(c===selectedCat); sel.appendChild(o); }); sel.onchange=()=>{ selectedCat=sel.value; renderCats(); }; }
+function renderCats(){ let filter=document.getElementById('searchCat').value.toLowerCase(); let grid=document.getElementById('catGrid'); grid.innerHTML=""; let shown=allCats.filter(c=>c.toLowerCase().includes(filter)).slice(0,300); document.getElementById('countText').textContent=`Showing ${shown.length} of ${allCats.length} cats`; shown.forEach(cat=>{ let d=document.createElement('div'); d.className='cat-card'+(cat===selectedCat?' selected':''); d.innerHTML=`<b>🐱 ${cat}</b><br><small>Property • CAT ENTERPRISES™</small><br><span class="badge">ID: CAT-${(allCats.indexOf(cat)+1001)}</span>`; d.onclick=()=>{ selectedCat=cat; renderSelect(); renderCats(); renderEmployees(""); showTab(1); }; grid.appendChild(d); }); }
+function addCat(){ let v=document.getElementById('newCat').value.trim(); if(!v) return; if(!allCats.includes(v)) allCats.unshift(v); selectedCat=v; document.getElementById('newCat').value=""; renderSelect(); renderCats(); renderEmployees(""); alert(`Cat "${v}" added!`); }
+function renderEmployees(filter=""){ let body=document.getElementById('empBody'); body.innerHTML=""; let shown=allCats.filter(c=>c.toLowerCase().includes(filter.toLowerCase())).slice(0,100); shown.forEach((cat,idx)=>{ let role=roles[idx%roles.length]; let dept=depts[idx%depts.length]; let tr=document.createElement('tr'); tr.innerHTML=`<td>🐱 <b>${cat}</b><br><small style="color:#888">ID: CAT-${1001+allCats.indexOf(cat)}</small></td><td>${role}</td><td>${dept}</td><td><span class="badge gold">ACTIVE</span></td>`; body.appendChild(tr); }); }
+function getMethod(){ let el=document.querySelector('input[name="method"]:checked'); return el?el.value:'Cat Food'; }
+function pay(){ let tenant=document.getElementById('tenant').value||'Bro'; let method=getMethod(); revenue+=planPrice; cans+=planCans; invoices++; document.getElementById('rev').textContent='$'+revenue; document.getElementById('cans').textContent=cans+' cans'; document.getElementById('inv').textContent=invoices; document.getElementById('status').textContent='GOOD'; document.getElementById('status').style.color='#00ff88'; document.getElementById('bigCat').textContent='😻'; let receipt=document.getElementById('receipt'); receipt.classList.remove('hidden'); receipt.textContent=`CAT ENTERPRISES™ - RECEIPT (DEMO)\n--------------------------\nInvoice #: INV-${1000+invoices}\nTenant: ${tenant}\nProperty / Cat: ${selectedCat}\nPlan: ${plan}\nMethod: ${method}\nAmount: $${planPrice} (DEMO - NO REAL CHARGE)\nCat Food: +${planCans} cans\nStatus: PAID ✅`; }
+function dontPay(){ document.getElementById('status').textContent='AT RISK'; document.getElementById('status').style.color='#ff2d55'; document.getElementById('bigCat').textContent='😾'; let receipt=document.getElementById('receipt'); receipt.classList.remove('hidden'); receipt.textContent=`CAT ENTERPRISES™ - NOTICE\n--------------------------\nTenant: ${document.getElementById('tenant').value||'Bro'}\nProperty / Cat: ${selectedCat}\nStatus: PAYMENT DECLINED ❌\nAction: Eviction process started.`; }
 renderSelect(); renderCats(); renderEmployees("");
+document.getElementById('loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') login(); });
 </script>
 </body>
 </html>
