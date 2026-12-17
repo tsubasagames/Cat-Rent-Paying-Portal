@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pay Milly The Rent 🐱</title>
+<style>
+  body { font-family: sans-serif; background: #fff3e0; text-align: center; padding: 20px; }
+  .card { background: white; max-width: 420px; margin: auto; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.1); }
+  h1 { font-size: 28px; }
+  input, select, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 12px; border: 1px solid #ddd; font-size: 16px; box-sizing: border-box; }
+  button { background: #ff6b6b; color: white; border: none; font-weight: bold; cursor: pointer; }
+  button:active { transform: scale(.97); }
+  #milly { font-size: 90px; margin: 10px 0; }
+  #message { font-size: 18px; min-height: 60px; margin-top: 10px; }
+  .paid { color: green; }
+  .mad { color: red; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div id="milly">🐱</div>
+  <h1>CAT LANDLORD RENT 💸</h1>
+  <p>Pay or get evicted by a 4kg landlord.</p>
+
+  <label>Your Cat's Name (The Landlord):</label>
+  <input id="catName" placeholder="e.g. Milly" value="Milly">
+
+  <label>Your Name (The Broke Tenant):</label>
+  <input id="humanName" placeholder="e.g. Bro">
+
+  <label>Pay With:</label>
+  <select id="payment">
+    <option value="🥫 Cat Food">🥫 Cat Food - 2 cans</option>
+    <option value="🍞 Bread">🍞 Bread - 1 Mil Bread</option>
+    <option value="💸 Real Money">💸 Real Money - $50</option>
+    <option value="😭 Begging">😭 Begging</option>
+  </select>
+
+  <button onclick="payRent()">PAY RENT NOW</button>
+  <button onclick="dontPay()" style="background:#333">DON'T PAY 😈</button>
+
+  <div id="message">Milly is waiting... 👀</div>
+  <p id="counter">Rent Paid: 0 times | Eviction Threats: 0</p>
+</div>
+
+<script>
+let paid = 0;
+let threats = 0;
+
+function payRent() {
+  const cat = document.getElementById('catName').value || 'Milly';
+  const human = document.getElementById('humanName').value || 'Bro';
+  const pay = document.getElementById('payment').value;
+  paid++;
+  document.getElementById('milly').textContent = '😻';
+  document.getElementById('message').innerHTML = `<span class="paid"><b>${cat}:</b> "Okay ${human}... you can stay ONE more month. Thanks for the ${pay}." 😻</span>`;
+  update();
+}
+
+function dontPay() {
+  const cat = document.getElementById('catName').value || 'Milly';
+  threats++;
+  document.getElementById('milly').textContent = '😾';
+  document.getElementById('message').innerHTML = `<span class="mad"><b>${cat}:</b> "PACK YOUR BAGS. YOU HAVE 24 HOURS. MEOW." 😾</span>`;
+  update();
+}
+
+function update() {
+  document.getElementById('counter').textContent = `Rent Paid: ${paid} times | Eviction Threats: ${threats}`;
+}
+</script>
+
+</body>
+</html>
