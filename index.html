@@ -3,74 +3,127 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pay Milly The Rent 🐱</title>
+<title>MILLY ENTERPRISES™ | Rent Division</title>
 <style>
-  body { font-family: sans-serif; background: #fff3e0; text-align: center; padding: 20px; }
-  .card { background: white; max-width: 420px; margin: auto; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.1); }
-  h1 { font-size: 28px; }
-  input, select, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 12px; border: 1px solid #ddd; font-size: 16px; box-sizing: border-box; }
-  button { background: #ff6b6b; color: white; border: none; font-weight: bold; cursor: pointer; }
-  button:active { transform: scale(.97); }
-  #milly { font-size: 90px; margin: 10px 0; }
-  #message { font-size: 18px; min-height: 60px; margin-top: 10px; }
-  .paid { color: green; }
-  .mad { color: red; }
+  *{box-sizing:border-box} body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0}
+  header{background:#111;color:white;padding:20px;text-align:center}
+  header h1{margin:0;font-size:32px} header p{color:#aaa;margin:5px}
+  .container{max-width:900px;margin:auto;padding:20px}
+  .dashboard{display:flex;gap:15px;flex-wrap:wrap}
+  .stat{flex:1;min-width:150px;background:white;padding:20px;border-radius:15px;text-align:center;box-shadow:0 5px 15px rgba(0,0,0,.05)}
+  .stat b{font-size:28px;display:block}
+  .card{background:white;padding:25px;border-radius:20px;margin-top:20px;box-shadow:0 5px 15px rgba(0,0,0,.05)}
+  input,select,button{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #ddd;font-size:16px}
+  button{background:#111;color:white;font-weight:bold;cursor:pointer}
+  button:hover{opacity:.9}
+  .plans{display:flex;gap:15px;flex-wrap:wrap}
+  .plan{flex:1;min-width:200px;border:2px solid #eee;border-radius:15px;padding:20px;text-align:center;cursor:pointer}
+  .plan.selected{border-color:#111;background:#fff8e6}
+  .plan h3{margin:0}
+  .price{font-size:30px;font-weight:bold;margin:10px 0}
+  #millyFace{font-size:80px;text-align:center}
+  #log{background:#111;color:#0f0;padding:15px;border-radius:10px;font-family:monospace;min-height:100px;white-space:pre-wrap}
+  .badge{background:gold;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:bold}
 </style>
 </head>
 <body>
 
-<div class="card">
-  <div id="milly">🐱</div>
-  <h1>CAT LANDLORD RENT 💸</h1>
-  <p>Pay or get evicted by a 4kg landlord.</p>
+<header>
+  <h1>🐱 MILLY ENTERPRISES™</h1>
+  <p>Cat Landlord Division • Est. 2026 • CEO: Milly</p>
+  <p><span class="badge">NASDAQ: MEOW</span> <span class="badge">TRUSTED BY 1 TENANT</span></p>
+</header>
 
-  <label>Your Cat's Name (The Landlord):</label>
-  <input id="catName" placeholder="e.g. Milly" value="Milly">
+<div class="container">
+  <div class="dashboard">
+    <div class="stat"><span>💰 Revenue</span><b id="revenue">$0</b><small>Q4 Earnings</small></div>
+    <div class="stat"><span>🥫 Inventory</span><b id="inventory">0 cans</b><small>Cat Food Stock</small></div>
+    <div class="stat"><span>😾 Evictions</span><b id="evictions">0</b><small>Threats Issued</small></div>
+    <div class="stat"><span>⭐ Tenant Score</span><b id="score">100/100</b><small>Credit Rating</small></div>
+  </div>
 
-  <label>Your Name (The Broke Tenant):</label>
-  <input id="humanName" placeholder="e.g. Bro">
+  <div class="card">
+    <div id="millyFace">😼</div>
+    <h2 style="text-align:center;margin:0">CEO MESSAGE</h2>
+    <p id="ceoMsg" style="text-align:center">Welcome to Milly Enterprises. Pay rent or our legal team (me) will take action.</p>
+    <label>Tenant Name:</label>
+    <input id="tenant" placeholder="e.g. Bro" value="Bro">
+    <label>Landlord / CEO Name:</label>
+    <input id="ceo" placeholder="e.g. Milly" value="Milly">
+  </div>
 
-  <label>Pay With:</label>
-  <select id="payment">
-    <option value="🥫 Cat Food">🥫 Cat Food - 2 cans</option>
-    <option value="🍞 Bread">🍞 Bread - 1 Mil Bread</option>
-    <option value="💸 Real Money">💸 Real Money - $50</option>
-    <option value="😭 Begging">😭 Begging</option>
-  </select>
+  <div class="card">
+    <h2>💼 CHOOSE YOUR RENT PLAN</h2>
+    <div class="plans">
+      <div class="plan selected" onclick="selectPlan(this,'BASIC',2,50)">
+        <h3>BASIC</h3><div class="price">$50</div><p>2x Cat Food<br>1 Month Stay<br>1 Cuddle Included</p>
+      </div>
+      <div class="plan" onclick="selectPlan(this,'PRO',5,120)">
+        <h3>PRO ⭐</h3><div class="price">$120</div><p>5x Cat Food<br>3 Months Stay<br>Unlimited Purrs</p>
+      </div>
+      <div class="plan" onclick="selectPlan(this,'ENTERPRISE 👑',20,500)">
+        <h3>ENTERPRISE 👑</h3><div class="price">$500</div><p>20x Cat Food<br>1 YEAR Stay<br>Milly Sleeps On You</p>
+      </div>
+    </div>
+    <label>Payment Method:</label>
+    <select id="method">
+      <option>🥫 Cat Food Transfer</option>
+      <option>🍞 1 Mil Bread Crypto</option>
+      <option>💳 Credit Card (MillyCoin)</option>
+      <option>😭 Emotional Begging</option>
+    </select>
+    <button onclick="pay()">💸 PROCESS PAYMENT</button>
+    <button onclick="dontPay()" style="background:#c0392b">🚨 REFUSE TO PAY (RISKY)</button>
+  </div>
 
-  <button onclick="payRent()">PAY RENT NOW</button>
-  <button onclick="dontPay()" style="background:#333">DON'T PAY 😈</button>
+  <div class="card">
+    <h2>📊 COMPANY LOG</h2>
+    <div id="log">> Milly Enterprises™ System Online...\n> Waiting for tenant payment...</div>
+  </div>
 
-  <div id="message">Milly is waiting... 👀</div>
-  <p id="counter">Rent Paid: 0 times | Eviction Threats: 0</p>
+  <p style="text-align:center;color:#888;font-size:12px">© 2026 Milly Enterprises™ - All rights reserved. No refunds. Meow.</p>
 </div>
 
 <script>
-let paid = 0;
-let threats = 0;
+let revenue=0, cans=0, evict=0, score=100;
+let currentPlan='BASIC', currentCans=2, currentPrice=50;
 
-function payRent() {
-  const cat = document.getElementById('catName').value || 'Milly';
-  const human = document.getElementById('humanName').value || 'Bro';
-  const pay = document.getElementById('payment').value;
-  paid++;
-  document.getElementById('milly').textContent = '😻';
-  document.getElementById('message').innerHTML = `<span class="paid"><b>${cat}:</b> "Okay ${human}... you can stay ONE more month. Thanks for the ${pay}." 😻</span>`;
+function selectPlan(el, name, cansVal, price){
+  document.querySelectorAll('.plan').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+  currentPlan=name; currentCans=cansVal; currentPrice=price;
+  log(`> Plan selected: ${name} - $${price}`);
+}
+function log(msg){
+  const l=document.getElementById('log');
+  l.textContent += '\n' + msg;
+  l.scrollTop = l.scrollHeight;
+}
+function update(){
+  document.getElementById('revenue').textContent = '$'+revenue;
+  document.getElementById('inventory').textContent = cans+' cans';
+  document.getElementById('evictions').textContent = evict;
+  document.getElementById('score').textContent = score+'/100';
+}
+function pay(){
+  const tenant=document.getElementById('tenant').value||'Bro';
+  const ceo=document.getElementById('ceo').value||'Milly';
+  const method=document.getElementById('method').value;
+  revenue+=currentPrice; cans+=currentCans; score=Math.min(100,score+10);
+  document.getElementById('millyFace').textContent='😻';
+  document.getElementById('ceoMsg').textContent=`${ceo} (CEO): "Excellent business, ${tenant}. Your ${currentPlan} subscription is ACTIVE. Thank you for your ${method}."`;
+  log(`> ✅ PAYMENT RECEIVED: $${currentPrice} from ${tenant} via ${method}`);
+  log(`> 📈 Stock price MEOW up +12%`);
   update();
 }
-
-function dontPay() {
-  const cat = document.getElementById('catName').value || 'Milly';
-  threats++;
-  document.getElementById('milly').textContent = '😾';
-  document.getElementById('message').innerHTML = `<span class="mad"><b>${cat}:</b> "PACK YOUR BAGS. YOU HAVE 24 HOURS. MEOW." 😾</span>`;
+function dontPay(){
+  const ceo=document.getElementById('ceo').value||'Milly';
+  evict++; score=Math.max(0,score-30);
+  document.getElementById('millyFace').textContent='😾';
+  document.getElementById('ceoMsg').textContent=`${ceo} (CEO): "This is a formal EVICTION NOTICE. Our lawyers (also me) will be in contact. MEOW."`;
+  log(`> 🚨 EVICTION NOTICE SENT. Tenant score -30. Legal team (1 cat) mobilized.`);
   update();
-}
-
-function update() {
-  document.getElementById('counter').textContent = `Rent Paid: ${paid} times | Eviction Threats: ${threats}`;
 }
 </script>
-
 </body>
 </html>
